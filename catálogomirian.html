@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nicolas Yani - Tico e Teco Orquídeas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'serif': ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        'brand-green': '#2d6a4f',
+                        'brand-light-green': '#40916c',
+                        'brand-lighter-green': '#52b788',
+                        'brand-bg': '#f8f9fa', // Lighter background for a cleaner look
+                        'brand-text': '#1b4332',
+                        'brand-subtle-text': '#495057',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* --- Custom Styles for a more modern feel --- */
+
+        /* Modal transition */
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .modal-visible {
+            opacity: 1;
+            visibility: visible;
+            display: flex;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+            transform: translateY(20px);
+        }
+        .modal-visible .modal-content {
+            transform: translateY(0);
+        }
+
+        /* Product card hover effects */
+        .product-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .product-image {
+            transition: transform 0.3s ease-in-out;
+        }
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        /* Custom spinner for loading states */
+        .loader {
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #40916c;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Custom focus rings for better accessibility */
+        input:focus, button:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px var(--tw-shadow-color);
+        }
+        input:focus {
+            --tw-shadow-color: #52b788;
+        }
+        button {
+            --tw-shadow-color: #40916c;
+        }
+    </style>
+</head>
+<body class="bg-brand-bg font-sans text-brand-text antialiased">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-40 border-b border-gray-200">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl md:text-3xl font-serif text-brand-green">Tico e Teco Orquídeas</h1>
+            <button id="open-cart-btn" class="relative p-2 rounded-full hover:bg-gray-100 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-brand-green"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span id="cart-item-count" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="text-center mb-12 md:mb-16">
+            <h2 class="text-4xl md:text-5xl font-serif text-brand-green mb-3">Nosso Catálogo</h2>
+            <p class="text-brand-subtle-text max-w-2xl mx-auto text-lg">Uma seleção especial das nossas orquídeas mais amadas. Beleza e qualidade que encantam.</p>
+        </div>
+
+        <!-- Product Sections -->
+        <div id="product-list" class="space-y-16">
+            <!-- Products will be injected here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-green text-white mt-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <p class="font-semibold text-lg">Aviso Importante</p>
+            <p class="text-sm opacity-90 max-w-3xl mx-auto mt-2">Este catálogo cobre somente as orquídeas mais buscadas. Caso queira alguma variedade específica que não encontrou aqui, por favor, entre em contato com o vendedor.</p>
+            <p class="text-sm mt-6 opacity-80">&copy; 2024 Nicolas Yani - Tico e Teco. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="modal modal-hidden fixed inset-0 bg-black bg-opacity-60 z-50 justify-center items-center p-4">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-11/12 md:w-2/3 lg:w-1/2 max-w-3xl flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-2xl font-serif text-brand-green">Meu Carrinho</h3>
+                <button id="close-cart-btn" class="p-2 rounded-full hover:bg-gray-200 text-2xl leading-none">&times;</button>
+            </div>
+            <div id="cart-items" class="p-6 overflow-y-auto"></div>
+            <div class="p-6 border-t mt-auto bg-gray-50 rounded-b-lg">
+                <div class="flex justify-between items-center font-bold text-xl mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">R$ 0,00</span>
+                </div>
+                <button id="checkout-btn" class="w-full bg-brand-green hover:bg-brand-light-green text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg disabled:bg-gray-400 disabled:cursor-not-allowed">
+                    Prosseguir com a Compra
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal modal-hidden fixed inset-0 bg-black bg-opacity-60 z-50 justify-center items-center p-4">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-11/12 md:w-2/3 lg:w-1/2 max-w-3xl flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-2xl font-serif text-brand-green">Finalizar Compra</h3>
+                <button id="close-checkout-btn" class="p-2 rounded-full hover:bg-gray-200 text-2xl leading-none">&times;</button>
+            </div>
+            <form id="checkout-form" class="p-6 overflow-y-auto space-y-4">
+                <h4 class="text-lg font-bold text-gray-700 border-b pb-2">Seus Dados</h4>
+                <div>
+                    <label for="fullName" class="block text-sm font-medium text-gray-700">Nome Completo</label>
+                    <input type="text" id="fullName" name="fullName" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm">
+                </div>
+                <div>
+                    <label for="cpf" class="block text-sm font-medium text-gray-700">CPF</label>
+                    <input type="text" id="cpf" name="cpf" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm" placeholder="000.000.000-00" maxlength="14">
+                </div>
+                 <div>
+                    <label for="phone1" class="block text-sm font-medium text-gray-700">Telefone 1 (com DDD)</label>
+                    <input type="tel" id="phone1" name="phone1" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm" placeholder="(00) 90000-0000" maxlength="15">
+                </div>
+                 <div>
+                    <label for="phone2" class="block text-sm font-medium text-gray-700">Telefone 2 (Opcional)</label>
+                    <input type="tel" id="phone2" name="phone2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm" placeholder="(00) 00000-0000" maxlength="15">
+                </div>
+                <h4 class="text-lg font-bold text-gray-700 border-b pb-2 pt-4">Endereço de Entrega</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-1">
+                        <label for="cep" class="block text-sm font-medium text-gray-700">CEP</label>
+                        <div class="relative">
+                            <input type="text" id="cep" name="cep" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm" placeholder="00000-000" maxlength="9">
+                            <div id="cep-loader" class="loader absolute right-3 top-1/2 -translate-y-1/2 hidden"></div>
+                        </div>
+                    </div>
+                     <div class="md:col-span-2">
+                        <label for="city" class="block text-sm font-medium text-gray-700">Cidade</label>
+                        <input type="text" id="city" name="city" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm bg-gray-100" readonly>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                     <div class="md:col-span-1">
+                        <label for="state" class="block text-sm font-medium text-gray-700">Estado</label>
+                        <input type="text" id="state" name="state" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm bg-gray-100" readonly>
+                    </div>
+                     <div class="md:col-span-2">
+                        <label for="neighborhood" class="block text-sm font-medium text-gray-700">Bairro</label>
+                        <input type="text" id="neighborhood" name="neighborhood" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm bg-gray-100" readonly>
+                    </div>
+                </div>
+                <div>
+                    <label for="address" class="block text-sm font-medium text-gray-700">Endereço (Rua, Av, etc.)</label>
+                    <input type="text" id="address" name="address" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm bg-gray-100" readonly>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="number" class="block text-sm font-medium text-gray-700">Número</label>
+                        <input type="text" id="number" name="number" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="complement" class="block text-sm font-medium text-gray-700">Complemento (opcional)</label>
+                        <input type="text" id="complement" name="complement" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-green sm:text-sm" placeholder="Apto, bloco, etc.">
+                    </div>
+                </div>
+                <h4 class="text-lg font-bold text-gray-700 border-b pb-2 pt-4">Forma de Pagamento</h4>
+                <div id="payment-method" class="space-y-2">
+                    <label class="flex items-center p-3 border rounded-lg has-[:checked]:bg-green-50 has-[:checked]:border-brand-green cursor-pointer transition-colors">
+                        <input type="radio" name="payment" value="Pix" class="h-4 w-4 text-brand-green focus:ring-brand-green border-gray-300" checked>
+                        <span class="ml-3 text-sm font-medium text-gray-700">Pix</span>
+                    </label>
+                    <label class="flex items-center p-3 border rounded-lg has-[:checked]:bg-green-50 has-[:checked]:border-brand-green cursor-pointer transition-colors">
+                        <input type="radio" name="payment" value="Cartão de Crédito" class="h-4 w-4 text-brand-green focus:ring-brand-green border-gray-300">
+                        <span class="ml-3 text-sm font-medium text-gray-700">Cartão de Crédito</span>
+                    </label>
+                    <label class="flex items-center p-3 border rounded-lg has-[:checked]:bg-green-50 has-[:checked]:border-brand-green cursor-pointer transition-colors">
+                        <input type="radio" name="payment" value="Boleto" class="h-4 w-4 text-brand-green focus:ring-brand-green border-gray-300">
+                        <span class="ml-3 text-sm font-medium text-gray-700">Boleto</span>
+                    </label>
+                     <label class="flex items-center p-3 border rounded-lg has-[:checked]:bg-green-50 has-[:checked]:border-brand-green cursor-pointer transition-colors">
+                        <input type="radio" name="payment" value="Transferência Bancária" class="h-4 w-4 text-brand-green focus:ring-brand-green border-gray-300">
+                        <span class="ml-3 text-sm font-medium text-gray-700">Transferência Bancária</span>
+                    </label>
+                </div>
+            </form>
+            <div class="p-6 border-t mt-auto bg-gray-50 rounded-b-lg">
+                 <button id="submit-order-btn" class="w-full bg-brand-green hover:bg-brand-light-green text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg">
+                    Concluir e Enviar Pedido via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            // --- DATA ---
+            // Updated product list with local image paths
+            const products = [
+                { id: 1, category: 'Dendrobium', name: 'Dendrobium Agregatum', price: 55.00, image: 'imagem/dendrobiumagregatum.jpg' },
+                { id: 2, category: 'Laelia', name: 'Laelia Anceps', price: 55.00, image: 'imagem/laeliaanceps.jpg' },
+                { id: 3, category: 'Cattleya', name: 'Cattleya Walkeriana Coerulea', price: 180.00, image: 'imagem/cattleyawalkeriana.jpg' },
+            ];
+            
+            let cart = JSON.parse(localStorage.getItem('orchid_cart')) || [];
+
+            // --- DOM ELEMENTS ---
+            const productListContainer = document.getElementById('product-list');
+            const cartModal = document.getElementById('cart-modal');
+            const checkoutModal = document.getElementById('checkout-modal');
+            const openCartBtn = document.getElementById('open-cart-btn');
+            const closeCartBtn = document.getElementById('close-cart-btn');
+            const closeCheckoutBtn = document.getElementById('close-checkout-btn');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const submitOrderBtn = document.getElementById('submit-order-btn');
+            const checkoutForm = document.getElementById('checkout-form');
+            const cartItemCount = document.getElementById('cart-item-count');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalEl = document.getElementById('cart-total');
+            const cepInput = document.getElementById('cep');
+            const cepLoader = document.getElementById('cep-loader');
+
+            // --- FUNCTIONS ---
+
+            const formatCurrency = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+            const saveCart = () => {
+                localStorage.setItem('orchid_cart', JSON.stringify(cart));
+            };
+
+            const renderProducts = () => {
+                if (!productListContainer) return;
+                const categories = [...new Set(products.map(p => p.category))];
+                productListContainer.innerHTML = categories.map(category => `
+                    <section>
+                        <h2 class="text-3xl font-serif text-brand-text border-b-2 border-brand-lighter-green pb-2 mb-8">${category}</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                            ${products.filter(p => p.category === category).map(product => `
+                                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden flex flex-col">
+                                    <div class="relative overflow-hidden">
+                                        <img src="${product.image}" alt="${product.name}" class="product-image w-full h-72 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/600x600/e2e8f0/94a3b8?text=Imagem+Indisponível';">
+                                    </div>
+                                    <div class="p-5 flex flex-col flex-grow">
+                                        <h3 class="text-xl font-bold text-brand-text group-hover:text-brand-green transition-colors">${product.name}</h3>
+                                        <p class="text-2xl font-semibold text-brand-light-green my-2">${formatCurrency(product.price)}</p>
+                                        <button data-id="${product.id}" class="add-to-cart-btn mt-auto w-full bg-brand-green hover:bg-brand-light-green text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300">
+                                            Adicionar ao Carrinho
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `).join('');
+                document.querySelectorAll('.add-to-cart-btn').forEach(btn => btn.addEventListener('click', handleAddToCart));
+            };
+            
+            const updateCartDisplay = () => {
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                if (totalItems > 0) {
+                    cartItemCount.textContent = totalItems;
+                    cartItemCount.classList.remove('hidden');
+                } else {
+                    cartItemCount.classList.add('hidden');
+                }
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center">Seu carrinho está vazio.</p>';
+                    checkoutBtn.disabled = true;
+                } else {
+                    cartItemsContainer.innerHTML = cart.map(item => {
+                        const product = products.find(p => p.id === item.id);
+                        return `
+                        <div class="flex items-center justify-between gap-4 mb-4 pb-4 border-b last:border-b-0 last:mb-0 last:pb-0">
+                            <img src="${product.image}" alt="${product.name}" class="w-20 h-20 object-cover rounded-md">
+               
